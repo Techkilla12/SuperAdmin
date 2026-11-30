@@ -4,18 +4,15 @@ import Link from 'next/link';
 import { 
   Activity, 
   Terminal, 
-  Layers, 
+  Users, 
   Server, 
-  Cpu, 
   Workflow, 
-  Database, 
-  Sparkles,
   ShieldAlert
 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Techkilla SuperAdmin Console',
-  description: 'Unified Platform Management & ShadowFix Log Telemetry',
+  description: 'Techkilla Platform Operations, User Backend & ShadowFix Log Telemetry',
 };
 
 export default function RootLayout({
@@ -62,31 +59,23 @@ export default function RootLayout({
             </Link>
 
             <div className="pt-4 px-3 pb-2 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
-              Techkilla Ecosystem
+              Techkilla Platform
             </div>
 
             <Link
-              href="/techkilla/repoiq"
+              href="/techkilla/users"
               className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/60 transition"
             >
-              <Layers className="w-4 h-4 text-purple-400" />
-              RepoIQ (CodeAtlas)
+              <Users className="w-4 h-4 text-sky-400" />
+              User Backend & Accounts
             </Link>
 
             <Link
-              href="/techkilla/codeforge"
+              href="/techkilla/backend"
               className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/60 transition"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              CodeForgeAI
-            </Link>
-
-            <Link
-              href="/techkilla/foundrly"
-              className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/60 transition"
-            >
-              <Cpu className="w-4 h-4 text-cyan-400" />
-              Foundrly Engine
+              <Server className="w-4 h-4 text-emerald-400" />
+              Core Backend & API
             </Link>
 
             <Link
@@ -106,7 +95,7 @@ export default function RootLayout({
               className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/60 transition"
             >
               <ShieldAlert className="w-4 h-4 text-red-400" />
-              ShadowFix Logs Only
+              ShadowFix Logs (Only)
             </Link>
           </nav>
 

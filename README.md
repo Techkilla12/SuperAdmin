@@ -1,24 +1,23 @@
 # Techkilla SuperAdmin Console 🚀
 
-Unified operations, observability, and management suite for **Techkilla Platform** and **ShadowFix AI Telemetry Stream**.
+Unified operations, user backend management, and live observability suite for **Techkilla Platform** and **ShadowFix Log Telemetry**.
 
 Built with **Next.js 14**, **Tailwind CSS**, and **TypeScript**, specifically integrated with the **Oracle Cloud K3s Cluster** and **Vector Log Router** provisioned in `techkilla-infra`.
 
 ---
 
-## 🎯 Architecture & Integration Model
+## 🎯 Architecture & Integration Scope
 
 1. **Techkilla Platform Operations ("Techkilla Ka Sab Kuch")**:
-   - **RepoIQ (CodeAtlas AI)**: AST code parsing, semantic vector indexing into Qdrant, repo sync.
-   - **CodeForgeAI**: Autonomous code synthesis queue, prompt execution, token accounting.
-   - **Foundrly**: Founder project workspaces, multi-tenant workspace state machine.
-   - **n8n Automation Engine**: Self-hosted workflow triggers, execution logs, webhook management.
+   - **User Backend & Accounts** (`/techkilla/users`): Manage Techkilla platform user accounts, authentication roles, access tokens, and session activity.
+   - **Core Backend & Services** (`/techkilla/backend`): Health status, API routes latency, PostgreSQL connection pool, and Redis caching.
+   - **n8n Automation Engine** (`/techkilla/n8n`): Self-hosted workflow triggers, execution logs, and webhook management.
 2. **ShadowFix Remote Telemetry Stream ("ShadowFix Ke Sirf Logs")**:
    - ShadowFix user management is decoupled and handled by ShadowFix's dedicated admin panel.
    - This SuperAdmin console monitors all live `shadowfix-api` and `shadowfix-worker` stdout/stderr JSON logs, active incident remediation traces, E2B sandbox verification events, and GitHub PR logs via real-time WebSocket.
 3. **Cluster Health & Observability**:
    - Live metrics from Oracle Cloud Mumbai ARM node (4 OCPUs, 24 GB RAM, 120 GB NVMe).
-   - Redis queue depths and Qdrant vector memory.
+   - Redis queue depths and infrastructure telemetry.
 
 ---
 

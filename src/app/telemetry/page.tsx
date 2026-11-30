@@ -8,10 +8,9 @@ import {
   Play, 
   Pause, 
   Trash2, 
-  Filter, 
   ShieldAlert, 
   Cpu, 
-  Layers 
+  Server
 } from 'lucide-react';
 import { TelemetryLog } from '@/types';
 
@@ -30,7 +29,6 @@ export default function TelemetryPage() {
 
   // Fetch Initial History and connect WebSocket
   useEffect(() => {
-    // 1. Initial REST Hydration
     const fetchHistory = async () => {
       try {
         const res = await fetch('/api/telemetry/recent?limit=200');
@@ -44,7 +42,6 @@ export default function TelemetryPage() {
     };
     fetchHistory();
 
-    // 2. Connect to Live WebSocket (BFF Proxy or Direct Telemetry Engine)
     const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://localhost:8080/ws/admin/telemetry/live';
     let ws: WebSocket;
 
@@ -75,7 +72,6 @@ export default function TelemetryPage() {
     };
   }, []);
 
-  // Auto-scroll to bottom of log stream
   useEffect(() => {
     if (autoScroll && terminalEndRef.current) {
       terminalEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -84,20 +80,17 @@ export default function TelemetryPage() {
 
   // Filter Logic
   const filteredLogs = logs.filter((log) => {
-    // Category Filter
     let matchesCategory = true;
     if (activeCategory === 'shadowfix') {
       matchesCategory = log.service.includes('shadowfix');
     } else if (activeCategory === 'techkilla') {
-      matchesCategory = ['codeatlas-api', 'codeforge-api', 'foundrly-api', 'n8n'].includes(log.service);
+      matchesCategory = log.service.includes('techkilla') || log.service.includes('n8n');
     } else if (activeCategory === 'infra') {
-      matchesCategory = ['redis', 'qdrant', 'litellm', 'ingress-nginx'].includes(log.service);
+      matchesCategory = ['redis', 'ingress-nginx', 'k3s', 'vector', 'postgres'].includes(log.service);
     }
 
-    // Level Filter
     const matchesLevel = selectedLevel === 'all' || log.level === selectedLevel;
 
-    // Search Query
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
@@ -115,10 +108,10 @@ export default function TelemetryPage() {
         <div>
           <h1 className="text-xl font-bold text-white flex items-center gap-2">
             <Terminal className="w-5 h-5 text-emerald-400" />
-            Unified Telemetry & Live Log Streamer
+            Live Telemetry & Logs Console (Techkilla + ShadowFix Logs)
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Real-time stdout/stderr JSON streaming from Kubernetes pods via Vector DaemonSet.
+            Real-time stdout/stderr JSON streaming from Techkilla backend, n8n, infrastructure, and ShadowFix AI.
           </p>
         </div>
 
@@ -154,31 +147,31 @@ export default function TelemetryPage() {
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            ShadowFix Logs
+            ShadowFix Logs (Only)
           </button>
 
           <button
             onClick={() => setActiveCategory('techkilla')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
               activeCategory === 'techkilla'
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-800/60 text-gray-400 hover:text-purple-300'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-gray-800/60 text-gray-400 hover:text-emerald-300'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
-            Techkilla Apps
+            <Server className="w-3.5 h-3.5" />
+            Techkilla Backend
           </button>
 
           <button
             onClick={() => setActiveCategory('infra')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
               activeCategory === 'infra'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-gray-800/60 text-gray-400 hover:text-emerald-300'
+                ? 'bg-purple-600 text-white'
+                : 'bg-gray-800/60 text-gray-400 hover:text-purple-300'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            Infrastructure
+            Infrastructure Logs
           </button>
         </div>
 
@@ -251,7 +244,7 @@ export default function TelemetryPage() {
                   {log.timestamp ? log.timestamp.slice(11, 19) : '--:--:--'}
                 </span>
 
-                <span className={isShadowFix ? 'text-red-400 font-semibold' : 'text-sky-400 font-semibold'}>
+                <span className={isShadowFix ? 'text-red-400 font-semibold' : 'text-emerald-400 font-semibold'}>
                   [{log.service}]
                 </span>
 

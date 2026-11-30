@@ -6,12 +6,10 @@ import {
   Server, 
   Cpu, 
   Terminal, 
-  Layers, 
-  Sparkles, 
+  Users, 
   Workflow, 
   ShieldAlert, 
   CheckCircle, 
-  ExternalLink,
   ArrowRight
 } from 'lucide-react';
 
@@ -24,11 +22,9 @@ export default function OverviewPage() {
         const res = await fetch('/api/telemetry/stats');
         if (res.ok) setStats(await res.json());
       } catch (e) {
-        // Fallback demo state for preview
         setStats({
           cluster: { status: 'HEALTHY', node_shape: 'VM.Standard.A1.Flex', total_ram_gb: 24, total_ocpu: 4 },
-          log_metrics: { buffered_logs: 450, errors_last_1000: 2 },
-          active_incidents_count: 1,
+          log_metrics: { buffered_logs: 450, errors_last_1000: 0 },
         });
       }
     };
@@ -46,7 +42,7 @@ export default function OverviewPage() {
             Techkilla Platform Operations & Observability
           </h1>
           <p className="text-sm text-gray-400 mt-1">
-            Centrally managing RepoIQ, CodeForge, Foundrly, n8n automations, and live ShadowFix log telemetry.
+            Centrally managing Techkilla user backend, core platform services, n8n automations, and live ShadowFix log telemetry.
           </p>
         </div>
         <Link
@@ -81,10 +77,10 @@ export default function OverviewPage() {
         <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl">
           <div className="flex items-center justify-between text-gray-400 text-xs font-mono">
             <span>SHADOWFIX TELEMETRY</span>
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <ShieldAlert className="w-4 h-4 text-red-400" />
           </div>
-          <div className="text-xl font-bold text-white mt-2">Remote Stream Live</div>
-          <div className="text-xs text-amber-400 mt-1 font-mono">Logs & Incident Traces Only</div>
+          <div className="text-xl font-bold text-white mt-2">Logs Only Mode</div>
+          <div className="text-xs text-red-400 mt-1 font-mono">Real-time Stream Connected</div>
         </div>
 
         <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl">
@@ -93,93 +89,69 @@ export default function OverviewPage() {
             <Cpu className="w-4 h-4 text-purple-400" />
           </div>
           <div className="text-xl font-bold text-purple-400 mt-2">
-            {stats?.log_metrics?.buffered_logs || 350}+ buffered
+            {stats?.log_metrics?.buffered_logs || 250}+ buffered
           </div>
-          <div className="text-xs text-gray-400 mt-1 font-mono">Real-Time WebSocket Stream</div>
+          <div className="text-xs text-gray-400 mt-1 font-mono">Ring Buffer Active (No Leak)</div>
         </div>
       </div>
 
-      {/* Techkilla Platform Microservice Grid */}
+      {/* Techkilla Platform Core Modules */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-white">Techkilla Microservices & Engines</h2>
-          <span className="text-xs font-mono text-gray-400">Namespace: intelliverse-apps</span>
+          <h2 className="text-lg font-bold text-white">Techkilla Platform Operations</h2>
+          <span className="text-xs font-mono text-gray-400">Namespace: techkilla-prod</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* RepoIQ */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Techkilla Users Backend */}
           <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="w-8 h-8 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400">
-                  <Layers className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-sky-950 border border-sky-800 flex items-center justify-center text-sky-400">
+                  <Users className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800">
                   ONLINE
                 </span>
               </div>
-              <h3 className="font-bold text-white text-base">RepoIQ (CodeAtlas)</h3>
+              <h3 className="font-bold text-white text-base">User Backend & Accounts</h3>
               <p className="text-xs text-gray-400 mt-1">
-                Repository AST parser and semantic vector embedding engine.
+                Manage Techkilla platform user accounts, authentication roles, access tokens, and activity.
               </p>
             </div>
             <Link
-              href="/techkilla/repoiq"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs text-purple-400 hover:text-purple-300 font-medium"
+              href="/techkilla/users"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-medium"
             >
-              Manage Indexing <ArrowRight className="w-3 h-3" />
+              Open User Manager <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* CodeForgeAI */}
+          {/* Techkilla Core Backend & API */}
           <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="w-8 h-8 rounded-lg bg-amber-950 border border-amber-800 flex items-center justify-center text-amber-400">
-                  <Sparkles className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
+                  <Server className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800">
                   ONLINE
                 </span>
               </div>
-              <h3 className="font-bold text-white text-base">CodeForgeAI</h3>
+              <h3 className="font-bold text-white text-base">Core Backend & Services</h3>
               <p className="text-xs text-gray-400 mt-1">
-                Autonomous code generation pipelines and prompt dispatch.
+                PostgreSQL database pool, Redis cache, API endpoints latency, and microservice status.
               </p>
             </div>
             <Link
-              href="/techkilla/codeforge"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-medium"
+              href="/techkilla/backend"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-medium"
             >
-              Manage Pipelines <ArrowRight className="w-3 h-3" />
+              Manage Backend <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Foundrly */}
-          <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-8 h-8 rounded-lg bg-cyan-950 border border-cyan-800 flex items-center justify-center text-cyan-400">
-                  <Cpu className="w-4 h-4" />
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800">
-                  ONLINE
-                </span>
-              </div>
-              <h3 className="font-bold text-white text-base">Foundrly Engine</h3>
-              <p className="text-xs text-gray-400 mt-1">
-                Startup project workspace and team project management engine.
-              </p>
-            </div>
-            <Link
-              href="/techkilla/foundrly"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 font-medium"
-            >
-              Manage Workspaces <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {/* n8n Automation */}
+          {/* n8n Automation Engine */}
           <div className="bg-[#111827] border border-gray-800 p-5 rounded-xl hover:border-gray-700 transition flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -190,9 +162,9 @@ export default function OverviewPage() {
                   ONLINE
                 </span>
               </div>
-              <h3 className="font-bold text-white text-base">n8n Automation</h3>
+              <h3 className="font-bold text-white text-base">n8n Automation Engine</h3>
               <p className="text-xs text-gray-400 mt-1">
-                Self-hosted event bus workflows and webhook triggers.
+                Self-hosted workflow automations, webhook routing, and integration pipeline control.
               </p>
             </div>
             <Link
@@ -212,10 +184,10 @@ export default function OverviewPage() {
         </div>
         <div className="flex-1">
           <h3 className="text-base font-bold text-white">
-            ShadowFix AI: Telemetry & Logs Integration Mode
+            ShadowFix AI: Remote Log Telemetry Link (Only Logs)
           </h3>
           <p className="text-sm text-gray-400 mt-1">
-            As configured, ShadowFix user and organization management is handled by ShadowFix's dedicated admin panel. This console receives and monitors all ShadowFix container logs (<code className="text-sky-300 font-mono">shadowfix-api</code> & <code className="text-sky-300 font-mono">shadowfix-worker</code>), E2B sandbox verification events, and GitHub PR remediation traces in real time.
+            ShadowFix user and organization management is kept strictly in ShadowFix's dedicated admin panel. This SuperAdmin console receives and monitors all ShadowFix container logs (<code className="text-red-300 font-mono">shadowfix-api</code> & <code className="text-red-300 font-mono">shadowfix-worker</code>), E2B sandbox verification events, and GitHub PR remediation traces in real time.
           </p>
           <div className="mt-3">
             <Link
