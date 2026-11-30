@@ -1,0 +1,15 @@
+services:
+  superadmin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: techkilla-superadmin
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_TELEMETRY_WS_URL=ws://localhost:8080/ws/admin/telemetry/live
+      - NEXT_PUBLIC_TELEMETRY_API_URL=http://localhost:8080/api/v1/admin/telemetry
+    env_file:
+      - .env.local
