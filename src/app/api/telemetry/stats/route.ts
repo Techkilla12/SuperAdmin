@@ -1,40 +1,27 @@
 import { NextResponse } from 'next/server';
+import { fetchUpstreamJson, getClusterUrls } from '@/lib/cluster';
 
 export async function GET() {
-  const telemetryUrl = process.env.TELEMETRY_ENGINE_INTERNAL_URL || 'http://superadmin-telemetry-engine.observability.svc.cluster.local:8080';
+  const { telemetryEngine } = getClusterUrls();
   const token = process.env.SUPERADMIN_API_TOKEN || '';
 
-  try {
-    const res = await fetch(`${telemetryUrl}/api/v1/admin/telemetry/stats`, {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      next: { revalidate: 5 },
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      return NextResponse.json(data);
+  const res = await fetchUpstreamJson<Record<string, unknown>>(
+    `${telemetryEngine}/api/v1/admin/telemetry/stats`,
+    {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     }
-  } catch (e) {
-    // Return mock cluster status when developing locally outside the Kubernetes cluster
+  );
+
+  if (res.ok && res.data) {
+    return NextResponse.json({ connected: true, ...res.data });
   }
 
-  return NextResponse.json({
-    timestamp: new Date().toISOString(),
-    cluster: {
-      status: 'HEALTHY',
-      node_shape: 'VM.Standard.A1.Flex (ARM64)',
-      total_ram_gb: 24,
-      total_ocpu: 4,
-      region: 'ap-mumbai-1',
+  return NextResponse.json(
+    {
+      connected: false,
+      timestamp: new Date().toISOString(),
+      error: res.error || 'Telemetry engine unreachable',
     },
-    log_metrics: {
-      buffered_logs: 120,
-      errors_last_1000: 0,
-      warnings_last_1000: 1,
-      info_last_1000: 119,
-    },
-    active_incidents_count: 0,
-  });
+    { status: res.status >= 400 ? res.status : 503 }
+  );
 }
