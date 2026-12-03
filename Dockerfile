@@ -3,16 +3,16 @@
 # ARM64 (aarch64) & AMD64 Compatible
 # ==============================================================================
 
-# Stage 1: Dependencies
-FROM node:20-alpine AS deps
+# Stage 1: Dependencies (Run natively on build host for fast multi-arch builds)
+FROM --platform=$BUILDPLATFORM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json ./
 RUN npm install
 
-# Stage 2: Builder
-FROM node:20-alpine AS builder
+# Stage 2: Builder (Next.js standalone bundle is architecture-independent JS)
+FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
