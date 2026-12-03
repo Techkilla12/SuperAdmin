@@ -1,44 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchUpstreamJson, getClusterUrls } from '@/lib/cluster';
 
 export async function GET(req: NextRequest) {
-  const telemetryUrl = process.env.TELEMETRY_ENGINE_INTERNAL_URL || 'http://superadmin-telemetry-engine.observability.svc.cluster.local:8080';
+  const { telemetryEngine } = getClusterUrls();
   const token = process.env.SUPERADMIN_API_TOKEN || '';
-  const searchParams = req.nextUrl.searchParams;
-  const limit = searchParams.get('limit') || '100';
+  const params = req.nextUrl.searchParams;
+  const limit = params.get('limit') || '200';
+  const service = params.get('service') || '';
+  const level = params.get('level') || '';
+  const search = params.get('search') || '';
 
-  try {
-    const res = await fetch(`${telemetryUrl}/api/v1/admin/telemetry/recent?limit=${limit}`, {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      cache: 'no-store',
-    });
+  const qs = new URLSearchParams({ limit });
+  if (service && service !== 'all') qs.set('service', service);
+  if (level && level !== 'all') qs.set('level', level);
+  if (search) qs.set('search', search);
 
-    if (res.ok) {
-      const data = await res.json();
-      return NextResponse.json(data);
+  const res = await fetchUpstreamJson<{ logs: unknown[]; total_buffered: number }>(
+    `${telemetryEngine}/api/v1/admin/telemetry/recent?${qs.toString()}`,
+    {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     }
-  } catch (e) {
-    // Return sample events for local dev
+  );
+
+  if (res.ok && res.data) {
+    return NextResponse.json({
+      connected: true,
+      ...res.data,
+    });
   }
 
-  return NextResponse.json({
-    logs: [
-      {
-        timestamp: new Date().toISOString(),
-        service: 'shadowfix-worker',
-        level: 'INFO',
-        trace_id: 'inc_sample_01',
-        step: 'e2b_sandbox_verification',
-        message: 'ShadowFix worker telemetry link active. Monitoring container stdout.',
-      },
-      {
-        timestamp: new Date().toISOString(),
-        service: 'codeatlas-api',
-        level: 'INFO',
-        message: 'RepoIQ AST semantic parser listening for indexing jobs.',
-      },
-    ],
-    total_buffered: 2,
-  });
+  return NextResponse.json(
+    {
+      connected: false,
+      logs: [],
+      total_buffered: 0,
+      error: res.error || 'Telemetry engine unreachable',
+    },
+    { status: res.status >= 400 ? res.status : 503 }
+  );
 }

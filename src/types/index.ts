@@ -1,7 +1,8 @@
-export type LogLevel = 'INFO' | 'WARNING' | 'ERROR' | 'CRITICAL';
+export type LogLevel = 'INFO' | 'WARNING' | 'ERROR' | 'CRITICAL' | string;
 
 export interface TelemetryLog {
   timestamp: string;
+  cluster?: string;
   service: string;
   level: LogLevel;
   trace_id?: string;
@@ -18,25 +19,46 @@ export interface ShadowFixIncidentTrace {
   repo?: string;
   started_at: string;
   current_step?: string;
-  status: 'IN_PROGRESS' | 'RESOLVED' | 'FAILED';
+  status: 'IN_PROGRESS' | 'RESOLVED' | 'FAILED' | 'ERROR';
   last_updated?: string;
+  events?: TelemetryLog[];
 }
 
-export interface ClusterNodeHealth {
-  status: 'HEALTHY' | 'DEGRADED' | 'CRITICAL';
-  node_shape: string;
-  region: string;
-  total_ram_gb: number;
-  total_ocpu: number;
-  k3s_version: string;
-}
-
-export interface TechkillaServiceStatus {
+export interface ServiceProbeResult {
+  id: string;
   name: string;
-  category: 'core' | 'ai' | 'automation' | 'infra';
+  namespace: string;
   status: 'online' | 'degraded' | 'offline';
-  endpoint: string;
-  latency_ms: number;
-  version: string;
-  active_tasks: number;
+  httpStatus?: number;
+  latencyMs: number;
+  detail?: string;
+  publicUrl?: string;
+}
+
+export interface ClusterMetricsSnapshot {
+  cpuPercent: number | null;
+  memoryUsedGb: number | null;
+  memoryTotalGb: number | null;
+  memoryPercent: number | null;
+  runningPods: number | null;
+  unhealthyPods: number | null;
+}
+
+export interface ClusterOverviewResponse {
+  timestamp: string;
+  services: ServiceProbeResult[];
+  metrics: ClusterMetricsSnapshot;
+  telemetryStats: {
+    bufferedLogs: number;
+    errorsLast1000: number;
+    warningsLast1000: number;
+    activeIncidents: number;
+    streamOnline: boolean;
+  };
+  publicLinks: {
+    techkillaWeb: string;
+    techkillaApi: string;
+    shadowfix: string;
+    n8n: string;
+  };
 }
