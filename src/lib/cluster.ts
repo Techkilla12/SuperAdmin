@@ -72,6 +72,10 @@ export function getClusterUrls() {
       process.env.AGENT_QA_INTERNAL_URL ||
       'http://agent-qa.qa-runners.svc.cluster.local:8090'
     ).replace(/\/$/, ''),
+    metasol: (
+      process.env.METASOL_INTERNAL_URL ||
+      'http://54.227.27.206'
+    ).replace(/\/$/, ''),
   };
 }
 
