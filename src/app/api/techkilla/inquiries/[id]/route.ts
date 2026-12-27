@@ -3,8 +3,9 @@ import { fetchUpstreamJson, getClusterUrls } from '@/lib/cluster';
 
 export async function PATCH(
   req: NextRequest,
-  context: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { techkillaBackend } = getClusterUrls();
   const apiKey = process.env.TECHKILLA_ADMIN_API_KEY || '';
   if (!apiKey) {
@@ -16,7 +17,7 @@ export async function PATCH(
 
   const body = await req.json();
   const res = await fetchUpstreamJson<Record<string, unknown>>(
-    `${techkillaBackend}/api/v1/inquiries/${encodeURIComponent(context.params.id)}`,
+    `${techkillaBackend}/api/v1/inquiries/${encodeURIComponent(id)}`,
     {
       method: 'PATCH',
       headers: {
@@ -34,8 +35,9 @@ export async function PATCH(
 
 export async function DELETE(
   _req: NextRequest,
-  context: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { techkillaBackend } = getClusterUrls();
   const apiKey = process.env.TECHKILLA_ADMIN_API_KEY || '';
   if (!apiKey) {
@@ -46,7 +48,7 @@ export async function DELETE(
   }
 
   const res = await fetchUpstreamJson<Record<string, unknown>>(
-    `${techkillaBackend}/api/v1/inquiries/${encodeURIComponent(context.params.id)}`,
+    `${techkillaBackend}/api/v1/inquiries/${encodeURIComponent(id)}`,
     {
       method: 'DELETE',
       headers: { 'x-api-key': apiKey },

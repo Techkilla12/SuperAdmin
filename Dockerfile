@@ -8,8 +8,8 @@ FROM --platform=$BUILDPLATFORM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # Stage 2: Builder (Next.js standalone bundle is architecture-independent JS)
 FROM --platform=$BUILDPLATFORM node:20-alpine AS builder

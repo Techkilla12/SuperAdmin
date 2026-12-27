@@ -7,7 +7,15 @@ import {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { email?: string; password?: string };
+    let body: { email?: string; password?: string };
+    try {
+      body = (await req.json()) as { email?: string; password?: string };
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
     const email = body.email || '';
     const password = body.password || '';
 
@@ -34,9 +42,9 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'Login failed' },
+      { success: false, error: 'Login failed. Please try again.' },
       { status: 500 }
     );
   }
