@@ -13,7 +13,7 @@ function isPlaceholder(value: string): boolean {
 
 function getAuthSecret(): string {
   const configured = process.env.SUPERADMIN_AUTH_SECRET || process.env.SUPERADMIN_API_TOKEN || '';
-  if (configured.trim().length >= 16 && !isPlaceholder(configured)) {
+  if (configured.trim().length >= 32 && !isPlaceholder(configured)) {
     return configured.trim();
   }
   if (process.env.NODE_ENV === 'production') {

@@ -3,7 +3,7 @@ import { SESSION_COOKIE_NAME, verifySessionCookieValue } from '@/lib/auth';
 
 const PUBLIC_PATHS = ['/login', '/api/health', '/api/auth/login', '/api/auth/logout'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (

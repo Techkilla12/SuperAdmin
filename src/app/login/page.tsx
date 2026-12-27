@@ -7,7 +7,13 @@ import { Lock, Mail, ShieldCheck, AlertCircle } from 'lucide-react';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get('next') || '/';
+  const requestedPath = searchParams.get('next') || '/';
+  const nextPath =
+    requestedPath.startsWith('/') &&
+    !requestedPath.startsWith('//') &&
+    !requestedPath.includes('\\')
+      ? requestedPath
+      : '/';
 
   const [email, setEmail] = useState('admin@techkilla.com');
   const [password, setPassword] = useState('');
